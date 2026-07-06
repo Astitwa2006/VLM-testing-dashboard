@@ -1,10 +1,10 @@
 'use client';
 
 import { useState } from 'react';
+import Image from 'next/image';
 import { Upload, Loader2, Image as ImageIcon, FileJson } from 'lucide-react';
 
 export default function VLMTestingDashboard() {
-  const [imageFile, setImageFile] = useState<File | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [parsedData, setParsedData] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -14,7 +14,6 @@ export default function VLMTestingDashboard() {
     const file = e.target.files?.[0];
     if (!file) return;
 
-    setImageFile(file);
     setError(null);
     setParsedData(null);
 
@@ -47,8 +46,8 @@ export default function VLMTestingDashboard() {
       }
 
       setParsedData(data.result);
-    } catch (err: any) {
-      setError(err.message);
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : 'An unknown error occurred');
     } finally {
       setIsProcessing(false);
     }
@@ -77,11 +76,11 @@ export default function VLMTestingDashboard() {
                 <input type="file" accept="image/*" className="hidden" onChange={handleImageUpload} />
               </label>
             ) : (
-              <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-gray-50">
-                <img src={imagePreview} alt="Diagram preview" className="w-full h-auto object-contain max-h-[500px]" />
+              <div className="relative rounded-lg overflow-hidden border border-gray-200 bg-gray-50 h-[400px] w-full">
+                <Image src={imagePreview} alt="Diagram preview" fill className="object-contain p-2" />
                 <button 
-                  onClick={() => { setImagePreview(null); setImageFile(null); setParsedData(null); }}
-                  className="absolute top-2 right-2 bg-white/80 backdrop-blur text-xs font-bold px-3 py-1 rounded shadow hover:bg-white transition-colors"
+                  onClick={() => { setImagePreview(null); setParsedData(null); }}
+                  className="absolute top-2 right-2 bg-white/80 backdrop-blur text-xs font-bold px-3 py-1 rounded shadow hover:bg-white transition-colors z-10"
                 >
                   Clear
                 </button>
